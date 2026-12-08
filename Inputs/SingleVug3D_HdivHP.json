@@ -24,7 +24,7 @@
     {
       "Name" : "Top",
       "matId" : 4,
-      "Type" : 1, //Dirichlet: 0, Neumann: 1
+      "Type" : 0, //Dirichlet: 0, Neumann: 1
       "Value" : 0
     },
     // {
@@ -37,13 +37,13 @@
       "Name" : "inlet",
       "matId" : 2,
       "Type" : 0, 
-      "Value" : 100
+      "Value" : 0
     },
     {
       "Name" : "outlet",
       "matId" : 3,
       "Type" : 0, 
-      "Value" : 10
+      "Value" : 0
     }
   ]
 }

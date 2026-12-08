@@ -600,10 +600,11 @@ auto exactSolLinP = [](const TPZVec<REAL>& loc, TPZVec<STATE>& u, TPZFMatrix<STA
     const auto& x = loc[0];
     const auto& y = loc[1];
    // const auto& z = loc[2];
-    u[0] = y;
+    u[0] = x;
+    //u[0] = x;
     gradU(0,0)=0.0;
-    gradU(1,0)=0.0;
-    gradU(2,0)=0.0;
+    //gradU(1,0)=0.0;
+    //gradU(2,0)=0.0;
     // Not using derivatives
 };
 
@@ -770,14 +771,32 @@ TPZCompMesh *CreateMesh(TPZGeoMesh* gmesh, ReadJson inputData){
 
     TPZFMatrix<STATE> val1(1,1,0.0);
     TPZVec<STATE> val2(1,0.0);
-
     for (auto bc: bcData){
         bcId = bc.matId;
         bcType = bc.type;
         bcValue = bc.value;
 
         val2[0] = bcValue[0];
-        TPZBndCond * face = matDarcy->CreateBC(matDarcy, bcId, bcType, val1, val2);
+        auto * face = matDarcy->CreateBC(matDarcy, bcId, bcType, val1, val2);
+       
+      
+            face->SetForcingFunctionBC(exactSolLinP, 0);
+        
+            
+        
+        
+
+        
+        cmesh->InsertMaterialObject(face);
+    }
+    
+//    for (auto bc: bcData){
+//        bcId = bc.matId;
+//        bcType = bc.type;
+//        bcValue = bc.value;
+//
+//        val2[0] = bcValue[0];
+//        TPZBndCond * face = matDarcy->CreateBC(matDarcy, bcId, bcType, val1, val2);
         //Boundary condition p=x
 //        auto *bc_face =dynamic_cast<TPZBndCondT<STATE>*>(face);
 //        bc_face->SetForcingFunctionBC(
@@ -790,8 +809,8 @@ TPZCompMesh *CreateMesh(TPZGeoMesh* gmesh, ReadJson inputData){
 //                    2//pOrder
 //            );
         //Boundary condiiton p=x
-        cmesh->InsertMaterialObject(face);
-    }
+        //cmesh->InsertMaterialObject(face);
+    
 
     // val2[0] = 0;
     // for(auto bcId: fracBcIds) { // Frac boundary elements

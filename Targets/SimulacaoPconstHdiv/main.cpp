@@ -8,8 +8,8 @@ int main (){
 #ifdef PZ_LOG
     TPZLogger::InitializePZLOG();
 #endif
-    CasePaper();
-//    Hdiv_MixedCT();
+    //CasePaper();
+    Hdiv_MixedCT();
     return 0;
 }
 
@@ -105,10 +105,12 @@ void CasePaper(){
         PrintCompMesh(cmesh_mult);
         PrintCompMesh(Flux_cmesh);
         PrintCompMesh(Pressure_cmesh);
-        std::set<int> bcids={2,3,4};
+        //std::set<int> bcids={2,3,4};
+        std::set<int> bcids={2};
+
         //std::set<int> bcids={2,3,4,8,9,11};
 
-        auto NormalfluxesCmul=IntegralFluxoNormalCmult(bcids, cmesh_mult);
+        //auto NormalfluxesCmul=IntegralFluxoNormalCmult(bcids, cmesh_mult);
         
         //auto NormalfluxesCmesh=IntegralFluxoNormalCmesh(bcids, Flux_cmesh);
         //Area
@@ -159,12 +161,15 @@ void CasePaper(){
 void Hdiv_MixedCT(){
  
     //ReadJson inputData("/home/marina/programming/Stokes-Darcy-Research/VUGS/Inputs/FewVugs.json");
-    ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/NewInputs/ReproducedCase.json");
+    //ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/NewInputs/ReproducedCase.json");
 
-    //ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/NewInputs/FewVugs_V.json");//WORKS OK
-    //ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/NewInputs/2Dsem.json");//WORKS OK
+    //ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/SingleVug.json");//WORKS OK
+    //ReadJson inputData("/Users/victorvillegassalabarria/Downloads/Simulaciones_Vugs_JSON_GEO/0.json");
+    //ReadJson inputData("/Users/victorvillegassalabarria/Downloads/Experimentos_inclinados/json/open_y/Conductive9Channels45Deg.json");
 
-    //ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/SingleVug3D.json");// Breaking on side Sideoriented(flux_cmesh), after comment it. it works well
+    ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/2Dsem.json");//WORKS OK
+
+    //ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/SingleFracture.json");// Breaking on side Sideoriented(flux_cmesh), after comment it. it works well
     //ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/FewVugsFracts.json");// Testing both vugs&fract in a same mesh, for the first test it breaks on the TPZAnalyisis(Maybe I should make corrections at the .json file)
     //
     //
@@ -186,7 +191,7 @@ void Hdiv_MixedCT(){
     //ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/NewInputs/CILAMCE/SingleVug3D_FluxZf6.json");//RUN <---
 
     //VUG - High Permeability
-    //ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/SingleVug3D_H1HP.json");//RUN
+    //ReadJson inputData("/Users/victorvillegassalabarria/Documents/Github/Vugs/Inputs/SingleVug3D_H1.json");//RUN
 
     //
     //FRATURA
@@ -251,8 +256,9 @@ void Hdiv_MixedCT(){
         TPZVec<TPZCompMesh *> meshvec(2);
         meshvec[0]= Flux_cmesh;
         meshvec[1]= Pressure_cmesh;
-        TPZMultiphysicsCompMesh *cmesh_mult = CreateMultiMesh(gmesh, meshvec, inputData);
-
+        //TPZMultiphysicsCompMesh *cmesh_mult = CreateMultiMesh(gmesh, meshvec, inputData);
+        TPZMultiphysicsCompMesh *cmesh_mult = CreateMultiMeshPaper(gmesh, meshvec, inputData);
+        
             // if (inputData.problemType() == 0){ // Frac boundary elements
             //     CondenseEndFrac(cmesh_mult);
             // }
@@ -287,7 +293,10 @@ void Hdiv_MixedCT(){
         PrintCompMesh(cmesh_mult);
         PrintCompMesh(Flux_cmesh);
         PrintCompMesh(Pressure_cmesh);
-        std::set<int> bcids={2,3,4};
+        std::cout<<"------"<<std::endl;
+        std::cout<<"Hdiv Permeability "<<std::endl;
+        std::cout<<"------"<<std::endl;
+        std::set<int> bcids={1};
         //std::set<int> bcids={2,3,4,8,9,11};
 
         auto NormalfluxesCmul=IntegralFluxoNormalCmult(bcids, cmesh_mult);
@@ -333,7 +342,16 @@ void Hdiv_MixedCT(){
         //cmesh->ElementSolution().Print(name);
         //cmesh->ElementSolution().Print();
         //TPZSolutionMatrix &solmat=cmesh->ElementSolution();
+        std::cout<<"------"<<std::endl;
+        std::cout<<"H1 Permeability "<<std::endl;
+        std::cout<<"------"<<std::endl;
 
+        std::set<int> bcids={1,600};
+        auto NormalfluxesCmul=IntegralFluxoNormalCmesh(bcids, cmesh);
+
+        //std::set<int> bcids={2,3,4,8,9,11};
+
+        //auto NormalfluxesCmul=IntegralFluxoNormalCmult(bcids, cmesh);
     }
 }
 
@@ -343,7 +361,6 @@ std::map<int, TPZVec<STATE>> IntegralFluxoNormalCmult(const std::set<int>& bcMat
     TPZGeoMesh* gmesh = cmesh->Reference();
     //const REAL zerotol = ZeroTolerance();
     std::map<int, TPZVec<STATE>> result;
-    std::set<int> matidsInlet,matidsOutlet;
     cmesh->Reference()->ResetReference();
     cmesh->LoadReferences();
     int nels=cmesh->NElements();
@@ -353,9 +370,13 @@ std::map<int, TPZVec<STATE>> IntegralFluxoNormalCmult(const std::set<int>& bcMat
     std::cout<<" "<<std::endl;
     for(auto it: bcMatId){
         
-        std::set<int> matid = {700};
-        TPZVec<STATE> vecflux=cmesh->Integrate("Flux",matid);
+        //std::set<int> matid = {700};
         
+        std::set<int> matid = {1,600};
+        //"BcNormalFlux"
+        TPZVec<STATE> vecflux=cmesh->Integrate("Flux",matid);
+        //TPZVec<STATE> vecflux=cmesh->Integrate("BcNormalFlux",matid);
+
         //TPZVec<STATE> vecvol=cmesh->Integrate("Volume",matid);
 
         result[it] =vecflux;
@@ -390,23 +411,45 @@ std::map<int, TPZVec<STATE>> IntegralFluxoNormalCmesh(const std::set<int>& bcMat
     std::cout<<"Integral Malha Computacional"<<std::endl;
     std::cout<<" "<<std::endl;
 
+//    for(auto it: bcMatId){
+//
+//        std::set<int> matid = {it};
+//        TPZVec<STATE> vecflux=cmesh->Integrate("Pressure",matid);
+//        //TPZVec<STATE> vecvol=cmesh->Integrate("Volume",matid);
+//
+//        result[it] =vecflux;
+//        std::cout<<"Integral of normal flux for matid "<<it<<" = "<<vecflux<<std::endl;
+//        //std::cout<<"Volume for matid "<<it<<" = "<<vecvol<<std::endl;
+//        if (it==4){
+//            //area=vecvol[0];
+//            flux=vecflux[0];
+//        }
+//
+//
+//    }
+//    std::cout<<"Kequivalente "<<" = "<<(flux)/(90)<<std::endl;
     for(auto it: bcMatId){
         
-        std::set<int> matid = {it};
-        TPZVec<STATE> vecflux=cmesh->Integrate("Pressure",matid);
+        //std::set<int> matid = {700};
+        
+        std::set<int> matid = {1,600};
+        //"BcNormalFlux"
+        TPZVec<STATE> vecflux=cmesh->Integrate("Flux",matid);
+        //TPZVec<STATE> vecflux=cmesh->Integrate("BcNormalFlux",matid);
+
         //TPZVec<STATE> vecvol=cmesh->Integrate("Volume",matid);
 
         result[it] =vecflux;
-        std::cout<<"Integral of normal flux for matid "<<it<<" = "<<vecflux<<std::endl;
+        std::cout<<"Integral of normal flux x for matid "<<it<<" = "<<vecflux[0]<<std::endl;
+        std::cout<<"Integral of normal flux y for matid "<<it<<" = "<<vecflux[1]<<std::endl;
+        //std::cout<<"Integral of normal flux z for matid "<<it<<" = "<<vecflux[2]<<std::endl;
+        
         //std::cout<<"Volume for matid "<<it<<" = "<<vecvol<<std::endl;
-        if (it==4){
+        if (vecflux[0]>1e-5){
             //area=vecvol[0];
             flux=vecflux[0];
         }
-       
-        
     }
-    std::cout<<"Kequivalente "<<" = "<<(flux)/(90)<<std::endl;
 
     return result;
 };
